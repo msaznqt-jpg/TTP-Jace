@@ -3,375 +3,162 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#1b1230">
-<title>Read Aloud</title>
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#140d1f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Talk · Jace &amp; ChatGPT</title>
 <style>
   :root{
-    --bg:#14101f; --panel:#1f1733; --panel-2:#291e45; --line:rgba(255,255,255,.10);
+    --bg:#140d1f; --panel:#1f1733; --line:rgba(255,255,255,.10);
     --fg:#efe8f7; --muted:#b2a6cc; --faint:#8678a6;
-    --accent:#b58bff; --accent-2:#ff6f91; --ok:#7fe0b0; --cloud:#ffcf6b;
-    --radius:16px;
+    --jace:#b58bff; --chatgpt:#8a8a99;
+    --accent:#b58bff;
     --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     --serif:ui-serif,Georgia,"Times New Roman",serif;
   }
-  @media (prefers-color-scheme: light){
-    :root{ --bg:#f6f2fb; --panel:#ffffff; --panel-2:#f1ebfa; --line:rgba(40,20,70,.12);
-      --fg:#241636; --muted:#5c4f74; --faint:#8a7da6; --accent:#7a3fe0; --accent-2:#d84d75; }
-  }
   *{box-sizing:border-box}
-  html,body{margin:0; min-height:100%}
-  body{background:var(--bg); color:var(--fg); font-family:var(--sans);
-    -webkit-font-smoothing:antialiased; line-height:1.5;
-    padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right))
-      calc(24px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));}
-  .wrap{max-width:720px; margin:0 auto; display:flex; flex-direction:column; gap:16px}
+  html,body{height:100%;margin:0}
+  body{background:radial-gradient(130% 90% at 50% -10%, #251640 0%, var(--bg) 55%) fixed;
+    color:var(--fg); font-family:var(--sans); -webkit-font-smoothing:antialiased;
+    display:flex; flex-direction:column; min-height:100%;
+    padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right))
+      calc(16px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));}
+  .wrap{max-width:560px; margin:0 auto; width:100%; display:flex; flex-direction:column;
+    gap:18px; flex:1}
 
-  header{display:flex; align-items:baseline; justify-content:space-between; gap:12px; padding-top:4px}
-  h1{font-family:var(--serif); font-weight:600; font-size:1.5rem; margin:0; letter-spacing:.2px}
-  h1 .dot{color:var(--accent)}
-  .tag{font-size:.66rem; letter-spacing:.22em; text-transform:uppercase; color:var(--faint)}
+  header{text-align:center; padding-top:6px}
+  header h1{font-family:var(--serif); font-weight:600; font-size:1.5rem; margin:0}
+  header h1 em{font-style:italic; color:var(--accent); transition:color .4s}
+  header p{color:var(--muted); font-size:.85rem; margin:6px 0 0}
 
-  details.privacy{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
-    padding:0 14px; overflow:hidden}
-  details.privacy summary{cursor:pointer; padding:13px 0; font-size:.86rem; color:var(--muted);
-    list-style:none; display:flex; align-items:center; gap:8px}
-  details.privacy summary::-webkit-details-marker{display:none}
-  details.privacy summary b{color:var(--fg)}
-  details.privacy .body{padding:2px 0 14px; font-size:.82rem; color:var(--muted); line-height:1.6}
-  details.privacy .body p{margin:.4em 0}
-  .pill{display:inline-block; font-size:.72rem; padding:1px 8px; border-radius:999px; border:1px solid var(--line)}
-  .pill.local{color:var(--ok); border-color:color-mix(in srgb,var(--ok) 50%,transparent)}
-  .pill.cloud{color:var(--cloud); border-color:color-mix(in srgb,var(--cloud) 55%,transparent)}
+  .who{display:flex; gap:10px}
+  .who button{flex:1; cursor:pointer; border:1px solid var(--line); background:var(--panel);
+    color:var(--muted); border-radius:16px; padding:16px 12px; font-size:1rem; font-weight:600;
+    display:flex; flex-direction:column; align-items:center; gap:8px; transition:.2s}
+  .who button .dot{width:16px; height:16px; border-radius:50%}
+  .who button[data-who=jace] .dot{background:radial-gradient(circle at 35% 30%,#d9bbff,var(--jace))}
+  .who button[data-who=chatgpt] .dot{background:radial-gradient(circle at 35% 30%,#6a6a78,#141418)}
+  .who button[aria-pressed=true][data-who=jace]{color:#fff; border-color:var(--jace);
+    background:color-mix(in srgb,var(--jace) 20%,var(--panel)); box-shadow:0 6px 22px rgba(181,139,255,.22)}
+  .who button[aria-pressed=true][data-who=chatgpt]{color:#fff; border-color:#6a6a78;
+    background:#23232a; box-shadow:0 6px 22px rgba(0,0,0,.35)}
 
-  label.fld{display:block; font-size:.78rem; color:var(--muted); margin:0 0 6px 2px}
-  textarea#text{width:100%; min-height:34vh; resize:vertical; background:var(--panel);
-    border:1px solid var(--line); border-radius:var(--radius); color:var(--fg);
-    font-family:var(--serif); font-size:1.08rem; line-height:1.6; padding:16px}
-  textarea#text:focus{outline:none; border-color:var(--accent)}
-  .meta{display:flex; justify-content:space-between; font-size:.74rem; color:var(--faint); margin:6px 2px 0}
+  .moods{display:flex; gap:8px; flex-wrap:wrap; justify-content:center}
+  .moods button{cursor:pointer; border:1px solid var(--line); background:var(--panel);
+    color:var(--muted); border-radius:999px; padding:7px 14px; font-size:.82rem;
+    display:flex; align-items:center; gap:7px; transition:.2s}
+  .moods button .d{width:9px; height:9px; border-radius:50%; background:var(--c)}
+  .moods button[aria-pressed=true]{color:var(--fg); border-color:var(--c);
+    background:color-mix(in srgb,var(--c) 16%,var(--panel))}
+  .moodhint{text-align:center; font-size:.76rem; color:var(--faint); min-height:1em}
 
-  .controls{display:flex; flex-direction:column; gap:12px; background:var(--panel);
-    border:1px solid var(--line); border-radius:var(--radius); padding:14px}
-  .row{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
-  select,.btn,input[type=text],input[type=password]{font-family:var(--sans)}
-  select{flex:1 1 200px; min-width:0; background:var(--panel-2); color:var(--fg);
-    border:1px solid var(--line); border-radius:12px; padding:11px 12px; font-size:.92rem}
-  select:focus{outline:none; border-color:var(--accent)}
-  .modeline{font-size:.8rem; color:var(--muted); display:flex; align-items:center; gap:8px; min-height:1.2em}
+  .stage{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    min-height:44vh; gap:14px}
+  .stage .halo{width:min(74vw,250px); aspect-ratio:1; border-radius:50%;
+    background:radial-gradient(circle at 50% 44%, color-mix(in srgb,var(--accent) 40%,transparent), transparent 62%);
+    display:flex; align-items:center; justify-content:center; position:relative; transition:background .4s}
+  #widgetHost{position:relative; z-index:1}
+  .cta{font-size:.9rem; color:var(--muted); text-align:center}
+  .cta b{color:var(--accent)}
 
-  .slider{display:flex; align-items:center; gap:10px; flex:1 1 180px}
-  .slider input[type=range]{flex:1; accent-color:var(--accent)}
-  .slider span{font-size:.76rem; color:var(--faint); width:3.2em; text-align:right; font-variant-numeric:tabular-nums}
-
-  .btn{appearance:none; cursor:pointer; border:1px solid var(--line); background:var(--panel-2);
-    color:var(--fg); border-radius:12px; padding:13px 16px; font-size:.95rem; font-weight:600;
-    display:inline-flex; align-items:center; justify-content:center; gap:8px}
-  .btn:hover{border-color:var(--accent)}
-  .btn.primary{flex:1 1 auto; border:none; color:#fff;
-    background:linear-gradient(160deg,var(--accent),color-mix(in srgb,var(--accent) 55%,#5a2b8f))}
-  .btn.primary.cloud{background:linear-gradient(160deg,var(--cloud),#e0952e); color:#2a1c00}
-  .btn.ghost{background:transparent}
-  .btn[disabled]{opacity:.5; cursor:default}
-
-  .status{font-size:.82rem; color:var(--muted); min-height:1.3em; text-align:center}
-  .status.err{color:var(--accent-2)}
-  .status.ok{color:var(--ok)}
-
-  details.settings{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:0 14px}
-  details.settings summary{cursor:pointer; padding:13px 0; font-size:.86rem; color:var(--muted);
-    list-style:none; display:flex; align-items:center; gap:8px}
-  details.settings summary::-webkit-details-marker{display:none}
-  details.settings .body{padding:4px 0 16px; display:flex; flex-direction:column; gap:14px}
-  .field label{display:block; font-size:.78rem; color:var(--muted); margin-bottom:6px}
-  input[type=text],input[type=password]{width:100%; background:var(--panel-2); border:1px solid var(--line);
-    border-radius:12px; color:var(--fg); font-size:.92rem; padding:11px 12px}
-  input:focus{outline:none; border-color:var(--accent)}
-  .hint{font-size:.74rem; color:var(--faint); margin-top:6px; line-height:1.5}
-  .toggle{display:flex; align-items:center; justify-content:space-between; gap:12px; cursor:pointer}
-  .toggle .sw{flex:0 0 auto; width:44px; height:26px; border-radius:999px; background:var(--panel-2);
-    border:1px solid var(--line); position:relative; transition:.2s}
-  .toggle .sw::after{content:""; position:absolute; top:2px; left:2px; width:20px; height:20px;
-    border-radius:50%; background:var(--muted); transition:.2s}
-  .toggle[aria-pressed=true] .sw{background:var(--accent); border-color:var(--accent)}
-  .toggle[aria-pressed=true] .sw::after{left:20px; background:#fff}
-  .foot{font-size:.72rem; color:var(--faint); text-align:center; line-height:1.6; padding-top:4px}
-
-  dialog{border:none; border-radius:18px; padding:0; background:var(--panel); color:var(--fg);
-    max-width:min(92vw,420px); box-shadow:0 20px 60px rgba(0,0,0,.5)}
-  dialog::backdrop{background:rgba(10,6,20,.6)}
-  .dlg{padding:20px; display:flex; flex-direction:column; gap:14px}
-  .dlg h2{margin:0; font-family:var(--serif); font-size:1.15rem}
-  .dlg p{margin:0; font-size:.9rem; color:var(--muted); line-height:1.55}
-  .dlg .excerpt{background:var(--panel-2); border:1px solid var(--line); border-radius:12px;
-    padding:10px 12px; font-family:var(--serif); font-size:.9rem; max-height:30vh; overflow:auto}
-  .dlg .row{justify-content:flex-end}
+  .foot{text-align:center; font-size:.74rem; color:var(--faint); line-height:1.6; padding-top:4px}
+  .foot a{color:var(--muted)}
+  .note{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:11px 14px;
+    font-size:.78rem; color:var(--muted); line-height:1.5; text-align:center}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <h1>Read<span class="dot">·</span>Aloud</h1>
-    <span class="tag">Private by design</span>
+    <h1>Talk to <em id="whoName">Jace</em></h1>
+    <p>Tap the orb and just talk. Hands-free.</p>
   </header>
 
-  <details class="privacy">
-    <summary>🔒 <b>How your privacy works</b> — tap to read</summary>
-    <div class="body">
-      <p><span class="pill local">Device voice</span> &nbsp;Nothing leaves this device. The text is spoken by your phone/computer's own built-in voice. No network, no servers, no logs. Works with no key.</p>
-      <p><span class="pill cloud">Your ElevenLabs voice</span> &nbsp;To speak in a voice you made, the app sends <b>only the text you choose to speak</b> — that one passage, that one time — to ElevenLabs, which returns the audio. Your API key is stored <b>only in this browser</b> and is sent to no one but ElevenLabs. No microphone. No conversation. No automatic sending.</p>
-      <p>There is no agent here, no listening, and nothing is ever stored or forwarded by this app.</p>
-    </div>
-  </details>
-
-  <div>
-    <label class="fld" for="text">Paste or type anything to hear it read aloud. Select part of it to speak just that.</label>
-    <textarea id="text" placeholder="Paste a passage here…"></textarea>
-    <div class="meta"><span id="count">0 characters</span><span id="selnote"></span></div>
+  <div class="who" id="who">
+    <button data-who="jace" aria-pressed="true"><span class="dot"></span>Jace</button>
+    <button data-who="chatgpt" aria-pressed="false"><span class="dot"></span>ChatGPT</button>
   </div>
 
-  <div class="controls">
-    <div class="row">
-      <select id="voice" aria-label="Voice"></select>
-      <button class="btn ghost" id="loadVoices" title="Load your ElevenLabs voices">↻ My voices</button>
-    </div>
-    <div class="modeline" id="modeline"></div>
-    <div class="row">
-      <div class="slider"><span>Speed</span><input type="range" id="rate" min="0.6" max="1.5" step="0.05" value="1"><span id="rateval">1.0×</span></div>
-    </div>
-    <div class="row">
-      <button class="btn primary" id="speak">▶ Speak</button>
-      <button class="btn" id="stop" disabled>■ Stop</button>
-    </div>
-    <div class="status" id="status"></div>
+  <div class="moods" id="moods"></div>
+  <div class="moodhint" id="moodhint"></div>
+
+  <div class="stage">
+    <div class="halo"><div id="widgetHost"></div></div>
+    <div class="cta" id="cta">Loading…</div>
   </div>
 
-  <details class="settings">
-    <summary>⚙️ <b>Settings</b> — your ElevenLabs key &amp; options</summary>
-    <div class="body">
-      <div class="field">
-        <label for="key">ElevenLabs API key <span style="color:var(--faint)">(only needed for your own voices)</span></label>
-        <input type="password" id="key" autocomplete="off" placeholder="sk_…">
-        <div class="hint">Stored only in this browser (localStorage). From elevenlabs.io → your profile → API key. Use a scoped key you can revoke.</div>
-      </div>
-      <div class="field">
-        <label for="model">Voice quality / speed</label>
-        <select id="model" style="width:100%">
-          <option value="eleven_turbo_v2_5">Turbo — balanced (default)</option>
-          <option value="eleven_multilingual_v2">Multilingual v2 — richest</option>
-          <option value="eleven_flash_v2_5">Flash — fastest</option>
-        </select>
-      </div>
-      <button class="toggle" id="confirmTog" aria-pressed="true">
-        <span style="text-align:left">Ask before every ElevenLabs send
-          <small style="display:block;color:var(--faint);font-size:.73rem;margin-top:3px">Shows exactly what will be transmitted, each time, before it goes.</small></span>
-        <span class="sw"></span>
-      </button>
-      <div class="row">
-        <button class="btn ghost" id="clearKey">Forget my key</button>
-      </div>
-    </div>
-  </details>
+  <div class="note" id="note">
+    🎙️ Hands-free voice. These agents are hardened to record nothing and delete everything. The first time, your browser asks to use the microphone — tap <b>Allow</b>.
+  </div>
 
-  <p class="foot">Read·Aloud runs entirely on your device. No account, no tracking, no microphone.<br>Device mode makes zero network requests. Only you decide when a word is sent anywhere.</p>
+  <p class="foot">
+    Just want text read aloud privately? <a href="read.html">Open the Reader →</a><br>
+    Add this page to your home screen for one-tap access.
+  </p>
 </div>
 
-<dialog id="confirmDlg">
-  <form method="dialog" class="dlg">
-    <h2 style="display:flex;align-items:center;gap:8px"><span class="pill cloud">ElevenLabs</span> Send this text?</h2>
-    <p>This passage will be sent to ElevenLabs to generate audio in <b id="dlgVoice">your voice</b>. Nothing else is sent.</p>
-    <div class="excerpt" id="dlgExcerpt"></div>
-    <div class="row">
-      <button class="btn ghost" value="cancel">Cancel</button>
-      <button class="btn primary cloud" value="ok" id="dlgOk">Send &amp; speak</button>
-    </div>
-  </form>
-</dialog>
-
+<script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript"></script>
 <script>
 (function(){
   "use strict";
+  var AGENTS={
+    jace:    { id:"agent_4401m7gzr76hfs3ax6j7qwdx3zcb", name:"Jace",    accent:"#b58bff" },
+    chatgpt: { id:"agent_7801ma4527p2ezjbx2kv4pdg7cv4", name:"ChatGPT", accent:"#9a9aa8" }
+  };
+  var MOODS=[
+    {k:"warm",   label:"Warm",    c:"#ff6f91"},
+    {k:"calm",   label:"Calm",    c:"#b58bff"},
+    {k:"focused",label:"Work",    c:"#4fd6c7"},
+    {k:"playful",label:"Playful", c:"#ffb454"},
+    {k:"tender", label:"Tender",  c:"#ff4d6d"}
+  ];
   var $=function(s){return document.querySelector(s)};
-  var text=$("#text"), voiceSel=$("#voice"), rate=$("#rate"), rateval=$("#rateval"),
-      speakBtn=$("#speak"), stopBtn=$("#stop"), statusEl=$("#status"), modeline=$("#modeline"),
-      keyIn=$("#key"), modelSel=$("#model"), countEl=$("#count"), selnote=$("#selnote"),
-      confirmTog=$("#confirmTog"), dlg=$("#confirmDlg");
+  var host=$("#widgetHost"), who=$("#who"), moodsEl=$("#moods"), moodhint=$("#moodhint"),
+      whoName=$("#whoName"), cta=$("#cta");
 
-  var LS="read-aloud";
-  var prefs={ key:"", model:"eleven_turbo_v2_5", confirm:true, voice:"", rate:1, lastText:"" };
-  try{ var s=JSON.parse(localStorage.getItem(LS)||"{}"); Object.assign(prefs,s||{}); }catch(e){}
-  function save(){ try{ localStorage.setItem(LS, JSON.stringify(prefs)); }catch(e){} }
+  var state={ who:"jace", mood:"" };
+  try{ var s=JSON.parse(localStorage.getItem("talk-prefs")||"{}"); if(s){ if(s.who&&AGENTS[s.who])state.who=s.who; if(s.mood)state.mood=s.mood; } }catch(e){}
+  function save(){ try{ localStorage.setItem("talk-prefs", JSON.stringify(state)); }catch(e){} }
+  function setAccent(c){ document.documentElement.style.setProperty("--accent", c); }
+  function moodColor(){ var m=MOODS.filter(function(x){return x.k===state.mood})[0]; return m?m.c:null; }
 
-  keyIn.value=prefs.key||"";
-  modelSel.value=prefs.model||"eleven_turbo_v2_5";
-  rate.value=prefs.rate||1; rateval.textContent=(+rate.value).toFixed(1)+"×";
-  confirmTog.setAttribute("aria-pressed", String(prefs.confirm!==false));
-  if(prefs.lastText){ text.value=prefs.lastText; }
-
-  // ---- state ----
-  var elVoices=[];               // [{id,name}]
-  var audio=new Audio(); audio.preload="auto";
-  var speaking=false;
-
-  // ---- device voices ----
-  function deviceVoices(){ try{ return window.speechSynthesis ? speechSynthesis.getVoices() : []; }catch(e){ return []; } }
-  function buildVoiceList(){
-    var cur=voiceSel.value;
-    voiceSel.innerHTML="";
-    var dv=deviceVoices();
-    var gDev=document.createElement("optgroup"); gDev.label="🔒 Device voices (private)";
-    if(!dv.length){ var o=document.createElement("option"); o.value="dev:default"; o.textContent="Device default voice"; gDev.appendChild(o); }
-    dv.forEach(function(v){ var o=document.createElement("option"); o.value="dev:"+v.name;
-      o.textContent=v.name+(v.lang?" ("+v.lang+")":""); gDev.appendChild(o); });
-    voiceSel.appendChild(gDev);
-    if(elVoices.length){
-      var gEl=document.createElement("optgroup"); gEl.label="🎙️ My ElevenLabs voices (cloud)";
-      elVoices.forEach(function(v){ var o=document.createElement("option"); o.value="el:"+v.id;
-        o.textContent=v.name; gEl.appendChild(o); });
-      voiceSel.appendChild(gEl);
-    }
-    // restore
-    var want=prefs.voice||cur;
-    if(want && voiceSel.querySelector('option[value="'+CSS.escape(want)+'"]')) voiceSel.value=want;
-    updateMode();
+  function mountWidget(){
+    var a=AGENTS[state.who];
+    host.innerHTML="";
+    var el=document.createElement("elevenlabs-convai");
+    el.setAttribute("agent-id", a.id);
+    host.appendChild(el);
+    whoName.textContent=a.name;
+    cta.innerHTML='Tap the orb to talk to <b>'+a.name+'</b>';
+    setAccent(moodColor() || a.accent);
   }
-  if(window.speechSynthesis){ speechSynthesis.onvoiceschanged=buildVoiceList; }
-  buildVoiceList();
 
-  function updateMode(){
-    var v=voiceSel.value||"";
-    var isEl=v.indexOf("el:")===0;
-    modeline.innerHTML = isEl
-      ? '<span class="pill cloud">cloud</span> This voice sends your text to ElevenLabs when you speak.'
-      : '<span class="pill local">private</span> This voice runs on your device. Nothing is sent anywhere.';
-    speakBtn.classList.toggle("cloud", isEl);
-    speakBtn.textContent = isEl ? "▶ Speak with my voice" : "▶ Speak";
-    prefs.voice=v; save();
-  }
-  voiceSel.addEventListener("change", updateMode);
-
-  // ---- text meta ----
-  function selectedText(){
-    var st=text.selectionStart, en=text.selectionEnd;
-    if(en>st) return text.value.substring(st,en);
-    return "";
-  }
-  function refreshMeta(){
-    var sel=selectedText();
-    countEl.textContent=(text.value.length)+" characters";
-    selnote.textContent = sel ? ("↳ will speak selection ("+sel.length+" chars)") : "";
-    prefs.lastText=text.value; save();
-  }
-  text.addEventListener("input", refreshMeta);
-  text.addEventListener("select", refreshMeta);
-  text.addEventListener("keyup", refreshMeta);
-  text.addEventListener("mouseup", refreshMeta);
-  refreshMeta();
-
-  rate.addEventListener("input", function(){ rateval.textContent=(+rate.value).toFixed(1)+"×"; prefs.rate=+rate.value; save(); });
-
-  // ---- settings ----
-  keyIn.addEventListener("input", function(){ prefs.key=keyIn.value.trim(); save(); });
-  modelSel.addEventListener("change", function(){ prefs.model=modelSel.value; save(); });
-  confirmTog.addEventListener("click", function(){ var n=confirmTog.getAttribute("aria-pressed")!=="true";
-    confirmTog.setAttribute("aria-pressed", String(n)); prefs.confirm=n; save(); });
-  $("#clearKey").addEventListener("click", function(){ prefs.key=""; keyIn.value=""; save();
-    setStatus("Key forgotten. Device voices still work.","ok"); });
-
-  function setStatus(m,cls){ statusEl.textContent=m||""; statusEl.className="status"+(cls?(" "+cls):""); }
-
-  // ---- load ElevenLabs voices ----
-  $("#loadVoices").addEventListener("click", function(){ loadVoices(true); });
-  function loadVoices(announce){
-    var key=(prefs.key||"").trim();
-    if(!key){ setStatus("Add your ElevenLabs API key in Settings to load your voices.","err");
-      $("details.settings").open=true; keyIn.focus(); return; }
-    setStatus("Loading your voices…");
-    fetch("https://api.elevenlabs.io/v1/voices",{headers:{"xi-api-key":key}})
-      .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
-      .then(function(d){
-        elVoices=(d.voices||[]).map(function(v){ return {id:v.voice_id, name:v.name}; });
-        buildVoiceList();
-        if(announce) setStatus("Loaded "+elVoices.length+" of your voices.","ok");
-      })
-      .catch(function(e){
-        setStatus(e.message==="401"||e.message==="403" ? "Key not accepted — check it in Settings." : "Couldn't load voices (check your key / connection).","err");
-      });
-  }
-  if((prefs.key||"").trim()) loadVoices(false);
-
-  // ---- speaking ----
-  function setSpeaking(on){ speaking=on; stopBtn.disabled=!on; speakBtn.disabled=on; }
-  function stopAll(){ try{ speechSynthesis && speechSynthesis.cancel(); }catch(e){}
-    try{ audio.pause(); audio.currentTime=0; }catch(e){} setSpeaking(false); setStatus(""); }
-  stopBtn.addEventListener("click", stopAll);
-
-  speakBtn.addEventListener("click", function(){
-    var toSpeak=(selectedText()|| text.value||"").trim();
-    if(!toSpeak){ setStatus("Nothing to read — type or paste some text first."); text.focus(); return; }
-    var v=voiceSel.value||"";
-    if(v.indexOf("el:")===0){
-      var voiceId=v.slice(3);
-      var voiceName=(voiceSel.selectedOptions[0]||{}).textContent||"your voice";
-      if(prefs.confirm){ askThenSend(toSpeak, voiceId, voiceName); }
-      else sendToEleven(toSpeak, voiceId, voiceName);
-    } else {
-      speakLocal(toSpeak, v.indexOf("dev:")===0 ? v.slice(4) : "");
-    }
+  who.querySelectorAll("button").forEach(function(b){
+    b.setAttribute("aria-pressed", String(b.dataset.who===state.who));
+    b.addEventListener("click", function(){
+      if(state.who===b.dataset.who) return;
+      state.who=b.dataset.who; save();
+      who.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", String(x.dataset.who===state.who)); });
+      mountWidget();
+    });
   });
 
-  function speakLocal(txt, voiceName){
-    if(!window.speechSynthesis){ setStatus("This browser has no local speech engine. Use an ElevenLabs voice, or try Chrome.","err"); return; }
-    try{ speechSynthesis.cancel(); }catch(e){}
-    var u=new SpeechSynthesisUtterance(txt);
-    u.rate=+rate.value||1;
-    if(voiceName){ var m=deviceVoices().filter(function(x){return x.name===voiceName;})[0]; if(m) u.voice=m; }
-    u.onend=function(){ setSpeaking(false); setStatus("",""); };
-    u.onerror=function(){ setSpeaking(false); setStatus("Playback stopped.",""); };
-    setSpeaking(true); setStatus("🔒 Speaking on your device — nothing sent anywhere.","ok");
-    speechSynthesis.speak(u);
-  }
-
-  function askThenSend(txt, voiceId, voiceName){
-    $("#dlgVoice").textContent=voiceName;
-    $("#dlgExcerpt").textContent = txt.length>600 ? (txt.slice(0,600)+" …") : txt;
-    $("#dlgOk").textContent="Send "+txt.length+" chars & speak";
-    try{ dlg.showModal(); }catch(e){ sendToEleven(txt, voiceId, voiceName); return; }
-    dlg.onclose=function(){ if(dlg.returnValue==="ok") sendToEleven(txt, voiceId, voiceName); };
-  }
-
-  function sendToEleven(txt, voiceId, voiceName){
-    var key=(prefs.key||"").trim();
-    if(!key){ setStatus("Add your ElevenLabs key in Settings first.","err"); return; }
-    setSpeaking(true); setStatus("☁️ Sending "+txt.length+" characters to ElevenLabs…","");
-    try{ speechSynthesis && speechSynthesis.cancel(); }catch(e){}
-    fetch("https://api.elevenlabs.io/v1/text-to-speech/"+encodeURIComponent(voiceId)+"?output_format=mp3_44100_128",{
-      method:"POST",
-      headers:{"xi-api-key":key,"content-type":"application/json","accept":"audio/mpeg"},
-      body: JSON.stringify({ text:txt, model_id: prefs.model||"eleven_turbo_v2_5",
-        voice_settings:{ stability:0.5, similarity_boost:0.8, style:0.0, use_speaker_boost:true } })
-    })
-    .then(function(r){ if(!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
-    .then(function(buf){
-      var url=URL.createObjectURL(new Blob([buf],{type:"audio/mpeg"}));
-      audio.src=url;
-      audio.onended=function(){ URL.revokeObjectURL(url); setSpeaking(false); setStatus("",""); };
-      audio.onerror=function(){ URL.revokeObjectURL(url); setSpeaking(false); setStatus("Couldn't play the audio.","err"); };
-      setStatus("🎙️ Speaking in "+voiceName+".","ok");
-      audio.play().catch(function(){ setSpeaking(false); setStatus("Tap Speak again to allow audio.",""); });
-    })
-    .catch(function(e){
-      setSpeaking(false);
-      var m=e.message;
-      setStatus( (m==="401"||m==="403") ? "ElevenLabs rejected your key — check it in Settings."
-        : (m==="422") ? "That voice or text was rejected by ElevenLabs."
-        : (m==="429") ? "ElevenLabs rate/credit limit — try again shortly."
-        : "Couldn't reach ElevenLabs (connection or key).", "err");
+  MOODS.forEach(function(m){
+    var b=document.createElement("button"); b.dataset.mood=m.k; b.style.setProperty("--c",m.c);
+    b.setAttribute("aria-pressed", String(m.k===state.mood));
+    b.innerHTML='<span class="d"></span>'+m.label;
+    b.addEventListener("click", function(){
+      state.mood=(state.mood===m.k)?"":m.k; save();
+      moodsEl.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", String(x.dataset.mood===state.mood)); });
+      setAccent(moodColor() || AGENTS[state.who].accent);
+      moodhint.textContent = state.mood ? ("Say \u201cswitch to "+m.label.toLowerCase()+" mode\u201d and "+AGENTS[state.who].name+" will match your mood.") : "";
     });
-  }
+    moodsEl.appendChild(b);
+  });
+  if(state.mood){ var mm=MOODS.filter(function(x){return x.k===state.mood})[0]; if(mm) moodhint.textContent="Say \u201cswitch to "+mm.label.toLowerCase()+" mode\u201d and "+AGENTS[state.who].name+" will match your mood."; }
 
-  // escape stops playback
-  document.addEventListener("keydown", function(e){ if(e.key==="Escape"){ stopAll(); } });
+  mountWidget();
 })();
 </script>
 </body>
