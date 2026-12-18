@@ -7,159 +7,236 @@
 <meta name="theme-color" content="#140d1f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<title>Talk · Jace &amp; ChatGPT</title>
+<title>Talk · Jace &amp; Jaan</title>
 <style>
   :root{
     --bg:#140d1f; --panel:#1f1733; --line:rgba(255,255,255,.10);
     --fg:#efe8f7; --muted:#b2a6cc; --faint:#8678a6;
-    --jace:#b58bff; --chatgpt:#8a8a99;
-    --accent:#b58bff;
+    --jace:#b58bff; --jaan:#9aa0b4;
+    --accent:#c79bff;
     --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
     --serif:ui-serif,Georgia,"Times New Roman",serif;
   }
   *{box-sizing:border-box}
   html,body{height:100%;margin:0}
-  body{background:radial-gradient(130% 90% at 50% -10%, #251640 0%, var(--bg) 55%) fixed;
+  body{background:radial-gradient(130% 90% at 50% -5%, #2a1748 0%, var(--bg) 55%) fixed;
     color:var(--fg); font-family:var(--sans); -webkit-font-smoothing:antialiased;
-    display:flex; flex-direction:column; min-height:100%;
+    display:flex; flex-direction:column; min-height:100%; overflow:hidden;
     padding:max(14px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right))
-      calc(16px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));}
+      calc(14px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));}
   .wrap{max-width:560px; margin:0 auto; width:100%; display:flex; flex-direction:column;
-    gap:18px; flex:1}
-
-  header{text-align:center; padding-top:6px}
-  header h1{font-family:var(--serif); font-weight:600; font-size:1.5rem; margin:0}
-  header h1 em{font-style:italic; color:var(--accent); transition:color .4s}
-  header p{color:var(--muted); font-size:.85rem; margin:6px 0 0}
+    gap:14px; flex:1}
 
   .who{display:flex; gap:10px}
   .who button{flex:1; cursor:pointer; border:1px solid var(--line); background:var(--panel);
-    color:var(--muted); border-radius:16px; padding:16px 12px; font-size:1rem; font-weight:600;
-    display:flex; flex-direction:column; align-items:center; gap:8px; transition:.2s}
-  .who button .dot{width:16px; height:16px; border-radius:50%}
-  .who button[data-who=jace] .dot{background:radial-gradient(circle at 35% 30%,#d9bbff,var(--jace))}
-  .who button[data-who=chatgpt] .dot{background:radial-gradient(circle at 35% 30%,#6a6a78,#141418)}
+    color:var(--muted); border-radius:16px; padding:14px 12px; font-size:1.02rem; font-weight:700;
+    display:flex; align-items:center; justify-content:center; gap:9px; transition:.2s}
+  .who button .dot{width:15px; height:15px; border-radius:50%}
+  .who button[data-who=jace] .dot{background:radial-gradient(circle at 35% 30%,#e0cbff,var(--jace))}
+  .who button[data-who=jaan] .dot{background:radial-gradient(circle at 35% 30%,#c7ccda,#3a3d49)}
   .who button[aria-pressed=true][data-who=jace]{color:#fff; border-color:var(--jace);
-    background:color-mix(in srgb,var(--jace) 20%,var(--panel)); box-shadow:0 6px 22px rgba(181,139,255,.22)}
-  .who button[aria-pressed=true][data-who=chatgpt]{color:#fff; border-color:#6a6a78;
-    background:#23232a; box-shadow:0 6px 22px rgba(0,0,0,.35)}
+    background:color-mix(in srgb,var(--jace) 22%,var(--panel)); box-shadow:0 6px 22px rgba(181,139,255,.25)}
+  .who button[aria-pressed=true][data-who=jaan]{color:#fff; border-color:#8d93a6;
+    background:#2a2d38; box-shadow:0 6px 22px rgba(0,0,0,.4)}
 
-  .moods{display:flex; gap:8px; flex-wrap:wrap; justify-content:center}
+  .moods{display:flex; gap:7px; flex-wrap:wrap; justify-content:center}
   .moods button{cursor:pointer; border:1px solid var(--line); background:var(--panel);
-    color:var(--muted); border-radius:999px; padding:7px 14px; font-size:.82rem;
-    display:flex; align-items:center; gap:7px; transition:.2s}
+    color:var(--muted); border-radius:999px; padding:6px 13px; font-size:.8rem;
+    display:flex; align-items:center; gap:6px; transition:.2s}
   .moods button .d{width:9px; height:9px; border-radius:50%; background:var(--c)}
   .moods button[aria-pressed=true]{color:var(--fg); border-color:var(--c);
     background:color-mix(in srgb,var(--c) 16%,var(--panel))}
-  .moodhint{text-align:center; font-size:.76rem; color:var(--faint); min-height:1em}
 
-  .stage{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
-    min-height:44vh; gap:14px}
-  .stage .halo{width:min(74vw,250px); aspect-ratio:1; border-radius:50%;
-    background:radial-gradient(circle at 50% 44%, color-mix(in srgb,var(--accent) 40%,transparent), transparent 62%);
-    display:flex; align-items:center; justify-content:center; position:relative; transition:background .4s}
-  #widgetHost{position:relative; z-index:1}
-  .cta{font-size:.9rem; color:var(--muted); text-align:center}
-  .cta b{color:var(--accent)}
+  .stage{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; min-height:0}
+  .orbwrap{position:relative; width:min(78vw,300px); aspect-ratio:1; max-width:300px}
+  canvas#orb{width:100%; height:100%; display:block; cursor:pointer; -webkit-tap-highlight-color:transparent}
+  .status{font-size:1rem; letter-spacing:.01em; color:var(--muted); text-align:center; min-height:1.3em; font-weight:500}
+  .status b{color:var(--accent)}
+  .sub{font-size:.8rem; color:var(--faint); text-align:center; min-height:1em}
 
-  .foot{text-align:center; font-size:.74rem; color:var(--faint); line-height:1.6; padding-top:4px}
+  .foot{text-align:center; font-size:.73rem; color:var(--faint); line-height:1.6}
   .foot a{color:var(--muted)}
-  .note{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:11px 14px;
-    font-size:.78rem; color:var(--muted); line-height:1.5; text-align:center}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header>
-    <h1>Talk to <em id="whoName">Jace</em></h1>
-    <p>Tap the orb and just talk. Hands-free.</p>
-  </header>
-
   <div class="who" id="who">
     <button data-who="jace" aria-pressed="true"><span class="dot"></span>Jace</button>
-    <button data-who="chatgpt" aria-pressed="false"><span class="dot"></span>ChatGPT</button>
+    <button data-who="jaan" aria-pressed="false"><span class="dot"></span>Jaan</button>
   </div>
 
   <div class="moods" id="moods"></div>
-  <div class="moodhint" id="moodhint"></div>
 
   <div class="stage">
-    <div class="halo"><div id="widgetHost"></div></div>
-    <div class="cta" id="cta">Loading…</div>
-  </div>
-
-  <div class="note" id="note">
-    🎙️ Hands-free voice. These agents are hardened to record nothing and delete everything. The first time, your browser asks to use the microphone — tap <b>Allow</b>.
+    <div class="orbwrap"><canvas id="orb" aria-label="Tap to talk"></canvas></div>
+    <div class="status" id="status">Tap the orb to talk to <b>Jace</b></div>
+    <div class="sub" id="sub">Hands-free · tap again to end</div>
   </div>
 
   <p class="foot">
-    Just want text read aloud privately? <a href="read.html">Open the Reader →</a><br>
-    Add this page to your home screen for one-tap access.
+    Private text-to-speech reader: <a href="read.html">open the Reader →</a> · Add to Home Screen for one tap.
   </p>
 </div>
 
-<script src="https://unpkg.com/@elevenlabs/convai-widget-embed" async type="text/javascript"></script>
-<script>
-(function(){
-  "use strict";
-  var AGENTS={
-    jace:    { id:"agent_4401m7gzr76hfs3ax6j7qwdx3zcb", name:"Jace",    accent:"#b58bff" },
-    chatgpt: { id:"agent_7801ma4527p2ezjbx2kv4pdg7cv4", name:"ChatGPT", accent:"#9a9aa8" }
+<script type="module">
+  const AGENTS = {
+    jace: { id:"agent_4401m7gzr76hfs3ax6j7qwdx3zcb", name:"Jace", accent:"#c79bff" },
+    jaan: { id:"agent_7801ma4527p2ezjbx2kv4pdg7cv4", name:"Jaan", accent:"#aab0c4" }
   };
-  var MOODS=[
-    {k:"warm",   label:"Warm",    c:"#ff6f91"},
-    {k:"calm",   label:"Calm",    c:"#b58bff"},
-    {k:"focused",label:"Work",    c:"#4fd6c7"},
-    {k:"playful",label:"Playful", c:"#ffb454"},
-    {k:"tender", label:"Tender",  c:"#ff4d6d"}
+  const MOODS = [
+    {k:"warm",label:"Warm",c:"#ff6f91"},{k:"calm",label:"Calm",c:"#b58bff"},
+    {k:"focused",label:"Work",c:"#4fd6c7"},{k:"playful",label:"Playful",c:"#ffb454"},
+    {k:"tender",label:"Tender",c:"#ff4d6d"}
   ];
-  var $=function(s){return document.querySelector(s)};
-  var host=$("#widgetHost"), who=$("#who"), moodsEl=$("#moods"), moodhint=$("#moodhint"),
-      whoName=$("#whoName"), cta=$("#cta");
+  const $ = s => document.querySelector(s);
+  const whoEl=$("#who"), moodsEl=$("#moods"), statusEl=$("#status"), subEl=$("#sub");
 
-  var state={ who:"jace", mood:"" };
-  try{ var s=JSON.parse(localStorage.getItem("talk-prefs")||"{}"); if(s){ if(s.who&&AGENTS[s.who])state.who=s.who; if(s.mood)state.mood=s.mood; } }catch(e){}
-  function save(){ try{ localStorage.setItem("talk-prefs", JSON.stringify(state)); }catch(e){} }
-  function setAccent(c){ document.documentElement.style.setProperty("--accent", c); }
-  function moodColor(){ var m=MOODS.filter(function(x){return x.k===state.mood})[0]; return m?m.c:null; }
+  const state = { who:"jace", mood:"", mode:"idle" }; // idle|connecting|listening|speaking
+  try{ const s=JSON.parse(localStorage.getItem("talk-prefs")||"{}"); if(s){ if(AGENTS[s.who])state.who=s.who; if(s.mood)state.mood=s.mood; } }catch(e){}
+  const save = ()=>{ try{ localStorage.setItem("talk-prefs", JSON.stringify({who:state.who,mood:state.mood})); }catch(e){} };
+  const moodColor = ()=>{ const m=MOODS.find(x=>x.k===state.mood); return m?m.c:null; };
+  const accent = ()=> moodColor() || AGENTS[state.who].accent;
+  const setAccentVar = ()=> document.documentElement.style.setProperty("--accent", accent());
 
-  function mountWidget(){
-    var a=AGENTS[state.who];
-    host.innerHTML="";
-    var el=document.createElement("elevenlabs-convai");
-    el.setAttribute("agent-id", a.id);
-    host.appendChild(el);
-    whoName.textContent=a.name;
-    cta.innerHTML='Tap the orb to talk to <b>'+a.name+'</b>';
-    setAccent(moodColor() || a.accent);
+  function setStatus(main, sub){ statusEl.innerHTML=main; if(sub!==undefined) subEl.textContent=sub; }
+
+  // ---------- ORB ----------
+  const orb = { mode:"idle", energy:0, t:0, hue:accent() };
+  (function initOrb(){
+    const c=$("#orb"), ctx=c.getContext("2d");
+    const reduce = matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
+    let W=0,H=0,DPR=Math.min(2,devicePixelRatio||1),cx=0,cy=0,R=0;
+    function size(){ const r=c.getBoundingClientRect(); W=r.width;H=r.height; c.width=W*DPR;c.height=H*DPR;
+      ctx.setTransform(DPR,0,0,DPR,0,0); cx=W/2;cy=H/2;R=Math.min(W,H)/2; }
+    size(); addEventListener("resize", size);
+    const rgb = h=>{ const n=parseInt(h.slice(1),16); return [(n>>16)&255,(n>>8)&255,n&255]; };
+    let cur = rgb(orb.hue);
+    function draw(){
+      orb.t += 0.016;
+      const tgt = rgb(accent());
+      for(let i=0;i<3;i++) cur[i]+=(tgt[i]-cur[i])*0.06;
+      const r=Math.round(cur[0]),g=Math.round(cur[1]),b=Math.round(cur[2]);
+      let et=0.12;
+      if(orb.mode==="connecting") et=0.5;
+      else if(orb.mode==="listening") et=0.72;
+      else if(orb.mode==="speaking") et=0.98;
+      orb.energy += (et-orb.energy)*0.08;
+      const noise = reduce?0:(Math.sin(orb.t*2.1)*0.5+Math.sin(orb.t*3.3+1)*0.5);
+      const breathe = reduce?1:(1+Math.sin(orb.t*1.5)*0.03*(0.5+orb.energy));
+      ctx.clearRect(0,0,W,H);
+      // outer glow
+      const gR=R*(0.9+orb.energy*0.22)*breathe;
+      let g1=ctx.createRadialGradient(cx,cy,R*0.1,cx,cy,gR);
+      g1.addColorStop(0,`rgba(${r},${g},${b},0.95)`);
+      g1.addColorStop(0.42,`rgba(${r},${g},${b},0.38)`);
+      g1.addColorStop(1,`rgba(${r},${g},${b},0)`);
+      ctx.fillStyle=g1; ctx.beginPath(); ctx.arc(cx,cy,gR,0,7); ctx.fill();
+      // core
+      const coreR=R*(0.5+orb.energy*0.08 + (reduce?0:noise*0.02*orb.energy));
+      let g2=ctx.createRadialGradient(cx-coreR*0.3,cy-coreR*0.35,coreR*0.1,cx,cy,coreR);
+      g2.addColorStop(0,"rgba(255,255,255,0.97)");
+      g2.addColorStop(0.28,`rgba(${Math.min(255,r+55)},${Math.min(255,g+40)},${Math.min(255,b+60)},0.96)`);
+      g2.addColorStop(1,`rgba(${r},${g},${b},0.88)`);
+      ctx.fillStyle=g2; ctx.beginPath(); ctx.arc(cx,cy,coreR,0,7); ctx.fill();
+      // ripple rings when active
+      if(!reduce && orb.energy>0.3){
+        for(let k=0;k<2;k++){
+          const p=((orb.t*0.5)+k*0.5)%1;
+          ctx.strokeStyle=`rgba(${r},${g},${b},${0.22*(1-p)*orb.energy})`;
+          ctx.lineWidth=2;
+          ctx.beginPath(); ctx.arc(cx,cy,coreR*(1+p*0.9),0,7); ctx.stroke();
+        }
+      }
+      // off hint ring
+      if(orb.mode==="idle"){
+        ctx.strokeStyle=`rgba(255,255,255,0.12)`; ctx.lineWidth=1.5;
+        ctx.beginPath(); ctx.arc(cx,cy,coreR*1.18,0,7); ctx.stroke();
+      }
+      requestAnimationFrame(draw);
+    }
+    draw();
+    c.addEventListener("click", onOrbTap);
+  })();
+  function setMode(m){ state.mode=m; orb.mode=m; }
+
+  // ---------- Voice engine (ElevenLabs SDK) ----------
+  let Conversation=null, conv=null, connecting=false;
+  (async function load(){
+    try{
+      const mod = await import("https://cdn.jsdelivr.net/npm/@elevenlabs/client/+esm");
+      Conversation = mod.Conversation;
+      setStatus(`Tap the orb to talk to <b>${AGENTS[state.who].name}</b>`, "Hands-free · tap again to end");
+    }catch(e){
+      setStatus("Couldn't load the voice engine.", "Check your connection and refresh.");
+    }
+  })();
+
+  async function onOrbTap(){
+    if(!Conversation){ setStatus("Voice engine still loading…","Give it a second, then tap again."); return; }
+    if(conv || connecting){ await end(); return; }
+    await start();
   }
 
-  who.querySelectorAll("button").forEach(function(b){
+  async function start(){
+    connecting=true; setMode("connecting");
+    setStatus(`Connecting to <b>${AGENTS[state.who].name}</b>…`, "Allow the microphone if asked.");
+    const a=AGENTS[state.who];
+    try{
+      conv = await Conversation.startSession({
+        agentId: a.id,
+        connectionType: "webrtc",
+        onConnect: ()=>{ connecting=false; setMode("listening");
+          setStatus(`<b>${a.name}</b> is listening`, "Just talk. Tap the orb to end."); },
+        onDisconnect: ()=>{ conv=null; connecting=false; setMode("idle");
+          setStatus(`Tap the orb to talk to <b>${a.name}</b>`, "Hands-free · tap again to end"); },
+        onError: (msg)=>{ connecting=false; setMode("idle"); conv=null;
+          setStatus("Something interrupted the call.", String(msg||"").slice(0,120)); },
+        onModeChange: ({mode})=>{
+          if(mode==="speaking"){ setMode("speaking"); setStatus(`<b>${a.name}</b> is speaking`, "Tap the orb to end."); }
+          else { setMode("listening"); setStatus(`<b>${a.name}</b> is listening`, "Just talk. Tap the orb to end."); }
+        },
+        onStatusChange: ({status})=>{ if(status==="connecting"){ setMode("connecting"); } }
+      });
+    }catch(e){
+      connecting=false; setMode("idle"); conv=null;
+      const m=(e&&e.message)||String(e);
+      if(/permission|denied|NotAllowed|microphone/i.test(m))
+        setStatus("I need the microphone to hear you.", "Allow mic access in your browser, then tap again.");
+      else setStatus("Couldn't start the call.", m.slice(0,140));
+    }
+  }
+  async function end(){
+    try{ if(conv) await conv.endSession(); }catch(e){}
+    conv=null; connecting=false; setMode("idle");
+    setStatus(`Tap the orb to talk to <b>${AGENTS[state.who].name}</b>`, "Hands-free · tap again to end");
+  }
+
+  // ---------- controls ----------
+  whoEl.querySelectorAll("button").forEach(b=>{
     b.setAttribute("aria-pressed", String(b.dataset.who===state.who));
-    b.addEventListener("click", function(){
+    b.addEventListener("click", async ()=>{
       if(state.who===b.dataset.who) return;
+      if(conv||connecting) await end();
       state.who=b.dataset.who; save();
-      who.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", String(x.dataset.who===state.who)); });
-      mountWidget();
+      whoEl.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed", String(x.dataset.who===state.who)));
+      setAccentVar();
+      setStatus(`Tap the orb to talk to <b>${AGENTS[state.who].name}</b>`, "Hands-free · tap again to end");
     });
   });
-
-  MOODS.forEach(function(m){
-    var b=document.createElement("button"); b.dataset.mood=m.k; b.style.setProperty("--c",m.c);
+  MOODS.forEach(m=>{
+    const b=document.createElement("button"); b.dataset.mood=m.k; b.style.setProperty("--c",m.c);
     b.setAttribute("aria-pressed", String(m.k===state.mood));
-    b.innerHTML='<span class="d"></span>'+m.label;
-    b.addEventListener("click", function(){
-      state.mood=(state.mood===m.k)?"":m.k; save();
-      moodsEl.querySelectorAll("button").forEach(function(x){ x.setAttribute("aria-pressed", String(x.dataset.mood===state.mood)); });
-      setAccent(moodColor() || AGENTS[state.who].accent);
-      moodhint.textContent = state.mood ? ("Say \u201cswitch to "+m.label.toLowerCase()+" mode\u201d and "+AGENTS[state.who].name+" will match your mood.") : "";
+    b.innerHTML=`<span class="d"></span>${m.label}`;
+    b.addEventListener("click", ()=>{
+      state.mood = (state.mood===m.k) ? "" : m.k; save();
+      moodsEl.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed", String(x.dataset.mood===state.mood)));
+      setAccentVar();
+      if(state.mood) subEl.textContent = `Say “${m.label.toLowerCase()} mode” and ${AGENTS[state.who].name} will match it.`;
     });
     moodsEl.appendChild(b);
   });
-  if(state.mood){ var mm=MOODS.filter(function(x){return x.k===state.mood})[0]; if(mm) moodhint.textContent="Say \u201cswitch to "+mm.label.toLowerCase()+" mode\u201d and "+AGENTS[state.who].name+" will match your mood."; }
 
-  mountWidget();
-})();
+  setAccentVar();
 </script>
 </body>
 </html>
